@@ -1,0 +1,17 @@
+.admin-page { min-height:100vh; background:radial-gradient(ellipse at 50% 0%,rgba(212,175,55,.09),transparent 42%),var(--color-bg); }
+.admin-shell { display:flex; flex-direction:column; align-items:center; width:min(520px,calc(100% - 36px)); min-height:100vh; margin:0 auto; padding:42px 0 28px; }
+.admin-brand { margin-bottom:42px; }
+.login-card,.dashboard-card { width:100%; padding:clamp(24px,6vw,38px); border:1px solid var(--color-border); border-radius:var(--radius-card); background:rgba(25,25,25,.94); box-shadow:var(--shadow-soft); }
+.login-card h1,.dashboard-card h1 { margin:0; font-family:Georgia,serif; font-size:clamp(2rem,7vw,2.7rem); font-weight:400; }
+.login-card form { display:grid; gap:10px; margin-top:28px; }
+.login-card label { margin-top:8px; color:var(--color-muted); font-size:.83rem; }
+.login-card input { width:100%; min-height:50px; padding:0 14px; border:1px solid var(--color-border); border-radius:var(--radius-control); background:#111; color:var(--color-text); }
+.login-card input:focus { border-color:var(--color-gold); outline:none; }
+.login-card .button { margin-top:12px; }
+.dashboard-top { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.dashboard-placeholder { display:grid; justify-items:center; margin-top:28px; padding:34px 20px; border:1px dashed var(--color-border); border-radius:14px; text-align:center; }
+.dashboard-placeholder h2 { margin:18px 0 6px; font-family:Georgia,serif; font-weight:400; }
+.dashboard-placeholder p { max-width:300px; margin:0; color:var(--color-muted); line-height:1.6; font-size:.9rem; }
+.back-link { margin-top:26px; color:var(--color-muted); font-size:.85rem; text-decoration:none; min-height:44px; display:flex; align-items:center; }
+.back-link:hover { color:var(--color-gold); }
+@media(max-width:480px) { .admin-shell { padding-top:28px; } .admin-brand { margin-bottom:28px; } }
