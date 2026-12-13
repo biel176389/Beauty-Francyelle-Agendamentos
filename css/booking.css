@@ -1,0 +1,31 @@
+.site-header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:20px clamp(20px,6vw,84px); border-bottom:1px solid rgba(212,175,55,.13); }
+.header-link { color:var(--color-muted); font-size:.85rem; text-decoration:none; min-height:44px; display:flex; align-items:center; }
+.header-link:hover { color:var(--color-gold); }
+.booking-shell { width:min(1080px, calc(100% - 40px)); margin:0 auto; }
+.hero { padding:clamp(58px,10vw,112px) 0 58px; }
+.hero h1 { margin:0; font-family:Georgia,serif; font-size:clamp(3rem,8vw,5.8rem); font-weight:400; line-height:.98; letter-spacing:-.045em; }
+.hero h1 span { color:var(--color-gold); font-style:italic; }
+.hero-copy { max-width:430px; margin:22px 0 0; color:var(--color-muted); line-height:1.7; }
+.services-section { padding:34px 0 80px; border-top:1px solid var(--color-border); }
+.section-heading { display:flex; align-items:end; justify-content:space-between; gap:20px; margin-bottom:24px; }
+.section-heading h2 { margin:0; font-family:Georgia,serif; font-size:clamp(1.8rem,4vw,2.5rem); font-weight:400; }
+.live-label { display:flex; align-items:center; gap:8px; color:var(--color-muted); font-size:.78rem; }
+.live-label i { width:7px; height:7px; border-radius:50%; background:#79bd83; box-shadow:0 0 12px #79bd83; }
+.services-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.service-card { display:flex; flex-direction:column; min-height:190px; padding:22px; border:1px solid var(--color-border); border-radius:var(--radius-card); background:linear-gradient(145deg,#1d1d1d,#151515); box-shadow:var(--shadow-soft); }
+.service-card h3 { margin:0 0 9px; font-family:Georgia,serif; font-size:1.35rem; font-weight:400; }
+.service-description { flex:1; margin:0 0 18px; color:var(--color-muted); font-size:.9rem; line-height:1.6; }
+.service-meta { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:15px; border-top:1px solid var(--color-border); }
+.service-price { color:var(--color-gold-soft); font-weight:800; }
+.service-duration { color:var(--color-muted); font-size:.8rem; }
+.site-footer { display:flex; justify-content:space-between; gap:16px; padding:24px clamp(20px,6vw,84px); border-top:1px solid var(--color-border); color:var(--color-muted); font-size:.72rem; letter-spacing:.06em; }
+.site-footer span:first-child { color:var(--color-gold); letter-spacing:.18em; }
+@media(max-width:640px) {
+  .site-header { padding:16px 20px; }
+  .booking-shell { width:calc(100% - 36px); }
+  .hero { padding:64px 0 48px; }
+  .services-grid { grid-template-columns:1fr; }
+  .service-card { min-height:165px; }
+  .section-heading { align-items:start; }
+  .site-footer { flex-direction:column; }
+}
