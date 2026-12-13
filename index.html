@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="Agende seu atendimento na Beauty Francyelle.">
+  <title>Beauty Francyelle | Agendamento</title>
+  <link rel="stylesheet" href="./css/variables.css">
+  <link rel="stylesheet" href="./css/booking.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./index.html" aria-label="Beauty Francyelle - início">
+      <span class="brand-mark">BF</span>
+      <span><strong>BEAUTY</strong><small>FRANCYELLE</small></span>
+    </a>
+    <a class="header-link" href="./admin.html">Área profissional</a>
+  </header>
+
+  <main class="booking-shell">
+    <section class="hero">
+      <p class="eyebrow">BELEZA • CUIDADO • AUTOESTIMA</p>
+      <h1>Seu momento de<br><span>se cuidar.</span></h1>
+      <p class="hero-copy">Escolha seu procedimento e conheça os serviços disponíveis.</p>
+    </section>
+
+    <section class="services-section" aria-labelledby="services-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">AGENDE ONLINE</p>
+          <h2 id="services-title">Nossos serviços</h2>
+        </div>
+        <span class="live-label"><i></i> Disponíveis</span>
+      </div>
+      <div id="services-list" class="services-grid" aria-live="polite">
+        <p class="state-message">Carregando serviços...</p>
+      </div>
+      <p id="services-feedback" class="feedback" role="status"></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>BEAUTY FRANYELLE</span>
+    <span>Atendimento com carinho e excelência.</span>
+  </footer>
+  <script type="module" src="./js/booking.js"></script>
+</body>
+</html>
