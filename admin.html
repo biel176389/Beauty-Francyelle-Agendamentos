@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <title>Beauty Francyelle | Painel</title>
+  <link rel="stylesheet" href="./css/variables.css">
+  <link rel="stylesheet" href="./css/admin.css">
+</head>
+<body class="admin-page">
+  <main class="admin-shell">
+    <a class="brand admin-brand" href="./index.html">
+      <span class="brand-mark">BF</span>
+      <span><strong>BEAUTY</strong><small>FRANCYELLE</small></span>
+    </a>
+
+    <section id="login-panel" class="login-card">
+      <p class="eyebrow">ÁREA RESTRITA</p>
+      <h1>Bem-vinda de volta.</h1>
+      <p class="muted">Entre com sua conta administrativa para acessar a gestão do estúdio.</p>
+      <form id="login-form">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" autocomplete="username" required placeholder="seuemail@exemplo.com">
+        <label for="password">Senha</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Sua senha">
+        <button class="button button-primary" type="submit">Entrar no painel</button>
+      </form>
+      <p id="login-feedback" class="feedback" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="dashboard-panel" class="dashboard-card" hidden>
+      <div class="dashboard-top">
+        <div><p class="eyebrow">PAINEL ADMINISTRATIVO</p><h1>Visão geral</h1></div>
+        <button id="logout-button" class="button button-quiet" type="button">Sair</button>
+      </div>
+      <p class="muted">Acesso autenticado. Os módulos de agenda, clientes e financeiro serão adicionados nas próximas etapas.</p>
+      <div class="dashboard-placeholder">
+        <span class="brand-mark">BF</span>
+        <h2>Seu espaço de gestão</h2>
+        <p>A estrutura de autenticação está pronta. Vamos conectar os módulos com segurança.</p>
+      </div>
+      <p id="dashboard-feedback" class="feedback" role="status"></p>
+    </section>
+    <a class="back-link" href="./index.html">← Voltar para o agendamento</a>
+  </main>
+  <script type="module" src="./js/admin.js"></script>
+</body>
+</html>
