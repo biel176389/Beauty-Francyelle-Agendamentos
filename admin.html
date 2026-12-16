@@ -4,16 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111111">
+  <meta name="description" content="Painel administrativo Beauty Francyelle.">
   <title>Beauty Francyelle | Painel</title>
   <link rel="stylesheet" href="./css/variables.css">
   <link rel="stylesheet" href="./css/admin.css">
 </head>
 <body class="admin-page">
-  <main class="admin-shell">
-    <a class="brand admin-brand" href="./index.html">
-      <span class="brand-mark">BF</span>
-      <span><strong>BEAUTY</strong><small>FRANCYELLE</small></span>
-    </a>
+  <main class="admin-shell admin-shell-wide">
+    <header class="admin-header">
+      <a class="brand admin-brand" href="./index.html">
+        <span class="brand-mark">BF</span>
+        <span><strong>BEAUTY</strong><small>FRANCYELLE</small></span>
+      </a>
+      <div class="admin-header-actions">
+        <span id="admin-email" class="admin-email"></span>
+        <button id="logout-button" class="button button-quiet" type="button">Sair</button>
+      </div>
+    </header>
 
     <section id="login-panel" class="login-card">
       <p class="eyebrow">ÁREA RESTRITA</p>
@@ -29,18 +36,32 @@
       <p id="login-feedback" class="feedback" role="status" aria-live="polite"></p>
     </section>
 
-    <section id="dashboard-panel" class="dashboard-card" hidden>
-      <div class="dashboard-top">
-        <div><p class="eyebrow">PAINEL ADMINISTRATIVO</p><h1>Visão geral</h1></div>
-        <button id="logout-button" class="button button-quiet" type="button">Sair</button>
+    <section id="dashboard-panel" hidden>
+      <div class="dashboard-heading">
+        <div><p class="eyebrow">GESTÃO DO ESTÚDIO</p><h1>Visão geral</h1><p class="muted">Acompanhe a movimentação e os próximos atendimentos.</p></div>
+        <button id="refresh-button" class="button button-quiet" type="button">Atualizar dados</button>
       </div>
-      <p class="muted">Acesso autenticado. Os módulos de agenda, clientes e financeiro serão adicionados nas próximas etapas.</p>
-      <div class="dashboard-placeholder">
-        <span class="brand-mark">BF</span>
-        <h2>Seu espaço de gestão</h2>
-        <p>A estrutura de autenticação está pronta. Vamos conectar os módulos com segurança.</p>
+
+      <p id="dashboard-feedback" class="feedback" role="status" aria-live="polite"></p>
+
+      <div class="stats-grid" aria-live="polite">
+        <article class="stat-card"><span>Agendamentos hoje</span><strong id="stat-today">—</strong><small>Atendimentos previstos para hoje</small></article>
+        <article class="stat-card"><span>Próximos 7 dias</span><strong id="stat-upcoming">—</strong><small>Agendamentos futuros</small></article>
+        <article class="stat-card"><span>Clientes cadastrados</span><strong id="stat-clients">—</strong><small>Base de clientes</small></article>
+        <article class="stat-card"><span>Serviços ativos</span><strong id="stat-services">—</strong><small>Disponíveis para agendamento</small></article>
       </div>
-      <p id="dashboard-feedback" class="feedback" role="status"></p>
+
+      <section class="dashboard-card appointments-card">
+        <div class="section-title"><div><p class="eyebrow">AGENDA</p><h2>Próximos atendimentos</h2></div><span id="agenda-period" class="muted"></span></div>
+        <div id="appointments-list" class="appointments-list"><p class="state-message">Carregando agenda...</p></div>
+      </section>
+
+      <section class="dashboard-card setup-card">
+        <p class="eyebrow">PRÓXIMA ETAPA</p>
+        <h2>Configure seu espaço</h2>
+        <p class="muted">Ainda não há serviços cadastrados. Vamos começar cadastrando os procedimentos, valores e duração para liberar a experiência de agendamento online.</p>
+        <span class="setup-note">Nenhum dado foi criado automaticamente.</span>
+      </section>
     </section>
     <a class="back-link" href="./index.html">← Voltar para o agendamento</a>
   </main>
