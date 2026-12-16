@@ -3,7 +3,7 @@ import {
   signInAdmin,
   signOut,
   getAuthorizedAdmin
-} from "./js/supabaseClient.js";
+} from "./supabaseClient.js";
 
 const loginPanel = document.querySelector("#login-panel");
 const dashboardPanel = document.querySelector("#dashboard-panel");
