@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111111">
+<title>Beauty Francyelle | Agenda</title>
+<link rel="stylesheet" href="./css/variables.css"><link rel="stylesheet" href="./css/agenda.css">
+</head>
+<body class="agenda-page">
+<main class="agenda-shell">
+<header class="agenda-header">
+<a class="brand admin-brand" href="./admin.html"><span class="brand-mark">BF</span><span><strong>BEAUTY</strong><small>FRANCYELLE</small></span></a>
+<div class="header-right"><span id="agenda-admin-email"></span><a class="button button-quiet" href="./admin.html">Painel</a><button id="agenda-logout" class="button button-quiet" type="button">Sair</button></div>
+</header>
+<section id="agenda-loading" class="agenda-card"><p>Validando acesso administrativo...</p></section>
+<section id="agenda-app" hidden>
+<div class="agenda-title"><div><p class="eyebrow">GESTÃO DO ESTÚDIO</p><h1>Agenda</h1><p class="muted">Organize os horários e acompanhe seus atendimentos.</p></div><button id="new-appointment" class="button button-primary" type="button">+ Novo agendamento</button></div>
+<p id="agenda-feedback" class="feedback" role="status" aria-live="polite"></p>
+<section class="agenda-card">
+<div class="calendar-toolbar">
+<div class="calendar-nav"><button id="previous-period" class="button button-quiet" type="button" aria-label="Período anterior">‹</button><button id="today-button" class="button button-quiet" type="button">Hoje</button><button id="next-period" class="button button-quiet" type="button" aria-label="Próximo período">›</button><h2 id="period-label"></h2></div>
+<div class="view-switch" role="group" aria-label="Visualização"><button data-view="day" type="button">Dia</button><button data-view="week" type="button">Semana</button><button data-view="month" class="active" type="button">Mês</button></div>
+</div>
+<div id="calendar-content" class="calendar-content"></div>
+</section>
+<section class="agenda-card day-appointments"><div class="section-heading"><div><p class="eyebrow">ATENDIMENTOS</p><h2 id="selected-date-label">Dia selecionado</h2></div><span id="appointment-count" class="muted"></span></div><div id="selected-appointments" class="selected-appointments"></div></section>
+</section>
+</main>
+<dialog id="appointment-dialog" class="appointment-dialog">
+<form id="appointment-form" method="dialog">
+<div class="dialog-heading"><div><p class="eyebrow">AGENDA</p><h2 id="dialog-title">Novo agendamento</h2></div><button id="close-dialog" class="close-dialog" type="button" aria-label="Fechar">×</button></div>
+<input id="appointment-id" type="hidden">
+<label for="appointment-client">Cliente *</label><div class="inline-field"><select id="appointment-client" required><option value="">Selecione uma cliente</option></select><button id="toggle-new-client" class="button button-quiet" type="button">+ Nova</button></div>
+<div id="new-client-fields" class="new-client-fields" hidden><label for="new-client-name">Nome da cliente *</label><input id="new-client-name" maxlength="160" placeholder="Nome completo"><label for="new-client-whatsapp">WhatsApp *</label><input id="new-client-whatsapp" maxlength="30" placeholder="(00) 00000-0000"></div>
+<label for="appointment-service">Serviço *</label><select id="appointment-service" required><option value="">Selecione um serviço</option></select>
+<div class="form-grid"><div><label for="appointment-start">Data e horário *</label><input id="appointment-start" type="datetime-local" required></div><div><label for="appointment-price">Valor (R$) *</label><input id="appointment-price" type="number" min="0" step="0.01" required></div></div>
+<div class="form-grid"><div><label for="appointment-status">Status</label><select id="appointment-status"><option value="pending">Pendente</option><option value="confirmed">Confirmado</option><option value="completed">Concluído</option><option value="cancelled">Cancelado</option><option value="no_show">Não compareceu</option></select></div><div><label for="appointment-type">Modalidade</label><select id="appointment-type"><option value="studio">No estúdio</option><option value="home">Em domicílio</option></select></div></div>
+<div id="home-address-field" hidden><label for="appointment-address">Endereço do atendimento</label><input id="appointment-address" maxlength="500" placeholder="Endereço completo"></div>
+<label for="appointment-notes">Observações</label><textarea id="appointment-notes" rows="3" maxlength="2000" placeholder="Informações importantes sobre o atendimento"></textarea>
+<p id="appointment-form-feedback" class="feedback" role="status" aria-live="polite"></p>
+<div class="dialog-actions"><button id="save-appointment" class="button button-primary" type="submit">Salvar agendamento</button><button id="cancel-dialog" class="button button-quiet" type="button">Cancelar</button></div>
+</form>
+</dialog>
+<script type="module" src="./js/agenda.js"></script>
+</body></html>
