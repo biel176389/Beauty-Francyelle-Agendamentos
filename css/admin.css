@@ -55,3 +55,36 @@
   .section-title { align-items:flex-start; flex-direction:column; }
 }
 @media(max-width:360px) { .stats-grid { grid-template-columns:1fr; } .brand strong { font-size:.72rem; } }
+
+.services-card { margin-top:16px; }
+.service-form { margin:8px 0 24px; padding:20px; border:1px solid var(--color-border); border-radius:14px; background:#171717; }
+.service-form[hidden] { display:none; }
+.service-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.field-group { display:grid; gap:7px; min-width:0; }
+.field-wide { grid-column:1 / -1; }
+.field-group label { color:var(--color-muted); font-size:.82rem; }
+.field-group input,.field-group textarea { width:100%; min-width:0; padding:12px 13px; border:1px solid var(--color-border); border-radius:var(--radius-control); background:#101010; color:var(--color-text); font:inherit; }
+.field-group input { min-height:46px; }
+.field-group textarea { resize:vertical; line-height:1.5; }
+.field-group input:focus,.field-group textarea:focus { border-color:var(--color-gold); outline:none; }
+.form-actions,.service-actions { display:flex; flex-wrap:wrap; gap:9px; }
+.form-actions { margin-top:14px; }
+.services-list { display:grid; }
+.service-item { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:17px 0; border-top:1px solid var(--color-border); }
+.service-item-main { min-width:0; }
+.service-item-heading { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.service-item-heading strong { font-size:.96rem; overflow-wrap:anywhere; }
+.service-state { padding:4px 8px; border:1px solid var(--color-border); border-radius:999px; color:var(--color-muted); font-size:.68rem; }
+.service-state.is-active { border-color:rgba(212,175,55,.45); color:var(--color-gold-soft); }
+.service-meta { margin:7px 0 4px; color:var(--color-gold-soft); font-size:.82rem; }
+.service-description { margin:0; color:var(--color-muted); font-size:.8rem; line-height:1.45; overflow-wrap:anywhere; }
+.service-actions { flex-shrink:0; }
+.service-actions .button { min-height:38px; padding:0 12px; font-size:.78rem; }
+@media(max-width:560px) {
+  .service-form { padding:14px; }
+  .service-form-grid { grid-template-columns:1fr; gap:12px; }
+  .field-wide { grid-column:auto; }
+  .service-item { align-items:flex-start; flex-direction:column; gap:12px; }
+  .service-actions { width:100%; }
+  .service-actions .button { flex:1; }
+}
