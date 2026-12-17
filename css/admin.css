@@ -106,3 +106,24 @@
 
 .dashboard-heading-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 @media(max-width:560px){.dashboard-heading-actions{width:100%}.dashboard-heading-actions .button{flex:1;text-align:center}}
+
+.schedule-card{margin-top:16px}
+.schedule-card>.section-title{align-items:flex-start}
+.schedule-card .section-title .muted{margin:8px 0 0;max-width:680px}
+.schedule-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.schedule-panel{min-width:0;padding:18px;border:1px solid var(--color-border);border-radius:14px;background:#171717}
+.schedule-panel h3{margin:0 0 16px;font-size:1rem}
+.schedule-form{display:grid;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--color-border)}
+.schedule-form .field-group select,.schedule-form .field-group input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--color-border);border-radius:var(--radius-control);background:#101010;color:var(--color-text);font:inherit}
+.schedule-time-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.schedule-checkbox{display:flex;align-items:center;gap:9px;color:var(--color-muted);font-size:.82rem;min-height:36px}
+.schedule-checkbox input{accent-color:var(--color-gold);width:18px;height:18px}
+.schedule-list{display:grid;margin-top:8px}
+.schedule-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--color-border)}
+.schedule-row-info{display:grid;gap:4px;min-width:0}
+.schedule-row-info strong{font-size:.85rem}
+.schedule-row-info span{color:var(--color-muted);font-size:.73rem;overflow-wrap:anywhere}
+.schedule-row-actions{display:flex;gap:6px;flex-shrink:0}
+.schedule-row-actions .button{min-height:34px;padding:0 10px;font-size:.72rem}
+@media(max-width:760px){.schedule-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.schedule-panel{padding:14px}.schedule-row{align-items:flex-start;flex-direction:column}.schedule-row-actions{width:100%}.schedule-row-actions .button{flex:1}}
