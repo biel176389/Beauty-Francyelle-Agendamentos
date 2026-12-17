@@ -41,6 +41,7 @@ function showDashboard(user) {
   adminEmail.textContent = user?.email || "";
   loadDashboard();
   loadServices();
+  loadScheduleSettings();
 }
 
 function showLogin() {
@@ -465,6 +466,164 @@ serviceForm.addEventListener("submit", async event => {
 
 $("#new-service-button").addEventListener("click", () => openServiceForm());
 $("#cancel-service-button").addEventListener("click", resetServiceForm);
+
+
+const WEEKDAYS = ["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
+const availabilityList = $("#availability-list");
+const blockedDateList = $("#blocked-date-list");
+const availabilityForm = $("#availability-form");
+const blockedDateForm = $("#blocked-date-form");
+const blockedAllDay = $("#blocked-all-day");
+const blockedTimeFields = $("#blocked-time-fields");
+
+function showEmptyList(container, message) {
+  const p = document.createElement("p");
+  p.className = "state-message";
+  p.textContent = message;
+  container.replaceChildren(p);
+}
+function createScheduleRow(title, subtitle, active, onToggle, onDelete) {
+  const row = document.createElement("article");
+  row.className = "schedule-row";
+  const info = document.createElement("div");
+  info.className = "schedule-row-info";
+  const strong = document.createElement("strong");
+  strong.textContent = title;
+  const small = document.createElement("span");
+  small.textContent = subtitle + (active ? "" : " · Inativo");
+  info.append(strong, small);
+  const actions = document.createElement("div");
+  actions.className = "schedule-row-actions";
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "button button-quiet";
+  toggle.textContent = active ? "Desativar" : "Ativar";
+  toggle.addEventListener("click", onToggle);
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "button button-quiet";
+  remove.textContent = "Excluir";
+  remove.addEventListener("click", onDelete);
+  actions.append(toggle, remove);
+  row.append(info, actions);
+  return row;
+}
+async function loadScheduleSettings() {
+  availabilityList.replaceChildren();
+  blockedDateList.replaceChildren();
+  try {
+    const [availabilityResult, blockedResult] = await Promise.all([
+      supabase.from("availability_rules").select("id,day_of_week,start_time,end_time,slot_interval_minutes,is_active").order("day_of_week").order("start_time"),
+      supabase.from("blocked_dates").select("id,block_date,start_time,end_time,reason,is_active").order("block_date")
+    ]);
+    if (availabilityResult.error) throw availabilityResult.error;
+    if (blockedResult.error) throw blockedResult.error;
+    availabilityList.replaceChildren();
+    if (!availabilityResult.data?.length) showEmptyList(availabilityList,"Nenhum horário semanal configurado.");
+    else availabilityResult.data.forEach(rule => {
+      const time = value => String(value).slice(0,5);
+      availabilityList.append(createScheduleRow(
+        WEEKDAYS[rule.day_of_week],
+        time(rule.start_time) + "–" + time(rule.end_time) + " · intervalos de " + rule.slot_interval_minutes + " min",
+        rule.is_active,
+        async () => {
+          const {error}=await supabase.from("availability_rules").update({is_active:!rule.is_active}).eq("id",rule.id);
+          if(error) return alert("Não foi possível alterar: "+error.message);
+          loadScheduleSettings();
+        },
+        async () => {
+          if(!confirm("Excluir este horário semanal?")) return;
+          const {error}=await supabase.from("availability_rules").delete().eq("id",rule.id);
+          if(error) return alert("Não foi possível excluir: "+error.message);
+          loadScheduleSettings();
+        }
+      ));
+    });
+    blockedDateList.replaceChildren();
+    if (!blockedResult.data?.length) showEmptyList(blockedDateList,"Nenhuma data bloqueada.");
+    else blockedResult.data.forEach(block => {
+      const date = new Date(block.block_date+"T12:00:00");
+      const label = new Intl.DateTimeFormat("pt-BR",{dateStyle:"long"}).format(date);
+      const period = block.start_time && block.end_time
+        ? String(block.start_time).slice(0,5)+"–"+String(block.end_time).slice(0,5)
+        : "Dia inteiro";
+      blockedDateList.append(createScheduleRow(
+        label,
+        period + (block.reason ? " · "+block.reason : ""),
+        block.is_active,
+        async () => {
+          const {error}=await supabase.from("blocked_dates").update({is_active:!block.is_active}).eq("id",block.id);
+          if(error) return alert("Não foi possível alterar: "+error.message);
+          loadScheduleSettings();
+        },
+        async () => {
+          if(!confirm("Excluir este bloqueio?")) return;
+          const {error}=await supabase.from("blocked_dates").delete().eq("id",block.id);
+          if(error) return alert("Não foi possível excluir: "+error.message);
+          loadScheduleSettings();
+        }
+      ));
+    });
+  } catch(error) {
+    console.error("Falha ao carregar configurações da agenda:",error);
+    showEmptyList(availabilityList,"Erro ao carregar horários: "+error.message);
+    showEmptyList(blockedDateList,"Erro ao carregar bloqueios: "+error.message);
+  }
+}
+blockedAllDay.addEventListener("change", () => {
+  blockedTimeFields.hidden = blockedAllDay.checked;
+  $("#blocked-start").required = !blockedAllDay.checked;
+  $("#blocked-end").required = !blockedAllDay.checked;
+});
+availabilityForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const day=Number($("#availability-day").value);
+  const start=$("#availability-start").value;
+  const end=$("#availability-end").value;
+  const interval=Number($("#availability-interval").value);
+  const feedback=$("#availability-feedback");
+  if(!start || !end || end<=start) { feedback.textContent="O horário final precisa ser posterior ao inicial."; return; }
+  const button=availabilityForm.querySelector('button[type="submit"]');
+  button.disabled=true; feedback.textContent="Salvando horário...";
+  try {
+    const {error}=await supabase.from("availability_rules").insert({
+      day_of_week:day,start_time:start,end_time:end,slot_interval_minutes:interval,is_active:true
+    });
+    if(error) throw error;
+    availabilityForm.reset();
+    $("#availability-interval").value="30";
+    feedback.textContent="Horário semanal adicionado.";
+    await loadScheduleSettings();
+  } catch(error) {
+    feedback.textContent=error.message || "Não foi possível salvar o horário.";
+  } finally { button.disabled=false; }
+});
+blockedDateForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const date=$("#blocked-date").value;
+  const allDay=blockedAllDay.checked;
+  const start=$("#blocked-start").value;
+  const end=$("#blocked-end").value;
+  const feedback=$("#blocked-feedback");
+  if(!date) { feedback.textContent="Informe a data."; return; }
+  if(!allDay && (!start || !end || end<=start)) { feedback.textContent="Informe um período válido; o fim deve ser posterior ao início."; return; }
+  const button=blockedDateForm.querySelector('button[type="submit"]');
+  button.disabled=true; feedback.textContent="Salvando bloqueio...";
+  try {
+    const {error}=await supabase.from("blocked_dates").insert({
+      block_date:date,start_time:allDay?null:start,end_time:allDay?null:end,
+      reason:$("#blocked-reason").value.trim() || null,is_active:true
+    });
+    if(error) throw error;
+    blockedDateForm.reset();
+    blockedAllDay.checked=true; blockedTimeFields.hidden=true;
+    $("#blocked-start").required=false; $("#blocked-end").required=false;
+    feedback.textContent="Data bloqueada com sucesso.";
+    await loadScheduleSettings();
+  } catch(error) {
+    feedback.textContent=error.message || "Não foi possível bloquear a data.";
+  } finally { button.disabled=false; }
+});
 
 loginForm.addEventListener("submit", async event => {
   event.preventDefault();
