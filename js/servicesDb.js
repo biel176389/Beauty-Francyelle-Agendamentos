@@ -3,7 +3,7 @@ import { supabase } from "./supabaseClient.js";
 export async function getActiveServices() {
   const { data, error } = await supabase
     .from("services")
-    .select("id,name,description,image_url,price,duration_minutes")
+    .select("id,name,description,image_url,image_urls,price,duration_minutes")
     .eq("is_active", true)
     .order("name", { ascending: true });
 
