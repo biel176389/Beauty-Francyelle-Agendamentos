@@ -76,8 +76,17 @@
               <textarea id="service-description" name="description" rows="3" maxlength="1000" placeholder="Descreva o procedimento..."></textarea>
             </div>
             <div class="field-group field-wide">
-              <label for="service-image">Link da imagem (opcional)</label>
-              <input id="service-image" name="image_url" type="url" placeholder="https://...">
+              <label for="service-images">Fotos do serviço</label>
+              <div id="service-image-dropzone" class="image-dropzone">
+                <input id="service-images" name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+                <span class="upload-icon" aria-hidden="true">⇧</span>
+                <strong>Adicionar fotos</strong>
+                <span>Arraste as imagens aqui ou clique para selecionar</span>
+                <small>JPG, PNG ou WebP · até 5 MB por foto · máximo de 5 fotos</small>
+                <button id="choose-service-images" class="button button-quiet" type="button">Selecionar fotos</button>
+              </div>
+              <div id="service-image-preview" class="image-preview-grid" aria-live="polite"></div>
+              <p id="service-image-count" class="image-help">0 de 5 fotos selecionadas.</p>
             </div>
             <div class="field-group field-wide">
               <label for="service-preparation">Orientações antes do atendimento</label>
