@@ -25,6 +25,14 @@ const serviceForm = $("#service-form");
 const servicesList = $("#services-list");
 const serviceFormFeedback = $("#service-form-feedback");
 const saveServiceButton = $("#save-service-button");
+const imageInput = $("#service-images");
+const imageDropzone = $("#service-image-dropzone");
+const imagePreview = $("#service-image-preview");
+const imageCount = $("#service-image-count");
+const MAX_SERVICE_IMAGES = 5;
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+let existingServiceImages = [];
+let selectedServiceFiles = [];
 
 function showDashboard(user) {
   loginPanel.hidden = true;
@@ -145,10 +153,139 @@ async function loadDashboard() {
 function resetServiceForm() {
   serviceForm.reset();
   $("#service-id").value = "";
+  existingServiceImages = [];
+  selectedServiceFiles = [];
+  renderServiceImagePreviews();
   serviceFormFeedback.textContent = "";
   saveServiceButton.textContent = "Salvar serviço";
   serviceForm.hidden = true;
 }
+
+function renderServiceImagePreviews() {
+  imagePreview.replaceChildren();
+  const entries = [
+    ...existingServiceImages.map(url => ({ type: "url", value: url })),
+    ...selectedServiceFiles.map(file => ({ type: "file", value: file }))
+  ];
+  entries.forEach((entry, index) => {
+    const item = document.createElement("div");
+    item.className = "image-preview-item";
+    const image = document.createElement("img");
+    image.alt = "Foto " + (index + 1) + " do serviço";
+    image.src = entry.type === "url" ? entry.value : URL.createObjectURL(entry.value);
+    if (entry.type === "file") image.onload = () => URL.revokeObjectURL(image.src);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "image-remove-button";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", "Remover foto " + (index + 1));
+    remove.addEventListener("click", () => {
+      if (entry.type === "url") existingServiceImages = existingServiceImages.filter((url, i) => i !== existingServiceImages.indexOf(url));
+      else selectedServiceFiles.splice(selectedServiceFiles.indexOf(entry.value), 1);
+      renderServiceImagePreviews();
+    });
+    item.append(image, remove);
+    imagePreview.append(item);
+  });
+  const total = entries.length;
+  imageCount.textContent = total + " de " + MAX_SERVICE_IMAGES + " fotos selecionadas.";
+  imageInput.disabled = total >= MAX_SERVICE_IMAGES;
+  imageDropzone.classList.toggle("is-full", total >= MAX_SERVICE_IMAGES);
+}
+
+function addServiceImages(fileList) {
+  const files = Array.from(fileList || []);
+  for (const file of files) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      serviceFormFeedback.textContent = "Formato não permitido: " + file.name + ". Use JPG, PNG ou WebP.";
+      continue;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      serviceFormFeedback.textContent = file.name + " ultrapassa o limite de 5 MB.";
+      continue;
+    }
+    if (existingServiceImages.length + selectedServiceFiles.length >= MAX_SERVICE_IMAGES) {
+      serviceFormFeedback.textContent = "Cada serviço pode ter no máximo 5 fotos.";
+      break;
+    }
+    selectedServiceFiles.push(file);
+  }
+  imageInput.value = "";
+  renderServiceImagePreviews();
+}
+
+function compressServiceImage(file) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    const objectUrl = URL.createObjectURL(file);
+    image.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      const scale = Math.min(1, 1800 / Math.max(image.width, image.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      const context = canvas.getContext("2d");
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(blob => {
+        if (!blob) return reject(new Error("Não foi possível otimizar uma das imagens."));
+        resolve(blob);
+      }, "image/webp", 0.82);
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Uma das imagens não pôde ser lida."));
+    };
+    image.src = objectUrl;
+  });
+}
+
+function getStoragePath(publicUrl) {
+  const marker = "/storage/v1/object/public/service-images/";
+  const index = publicUrl.indexOf(marker);
+  return index < 0 ? null : decodeURIComponent(publicUrl.slice(index + marker.length));
+}
+
+async function uploadServiceImages(serviceId) {
+  const uploadedUrls = [];
+  for (const file of selectedServiceFiles) {
+    const blob = await compressServiceImage(file);
+    if (blob.size > MAX_IMAGE_BYTES) throw new Error("Uma imagem otimizada ainda ultrapassa 5 MB.");
+    const path = serviceId + "/" + crypto.randomUUID() + ".webp";
+    const { error } = await supabase.storage.from("service-images").upload(path, blob, {
+      contentType: "image/webp",
+      cacheControl: "31536000",
+      upsert: false
+    });
+    if (error) throw error;
+    const { data } = supabase.storage.from("service-images").getPublicUrl(path);
+    uploadedUrls.push(data.publicUrl);
+  }
+  return uploadedUrls;
+}
+
+async function removeServiceImages(urls) {
+  const paths = urls.map(getStoragePath).filter(Boolean);
+  if (!paths.length) return;
+  const { error } = await supabase.storage.from("service-images").remove(paths);
+  if (error) console.warn("Não foi possível remover algumas fotos antigas:", error);
+}
+
+$("#choose-service-images").addEventListener("click", () => imageInput.click());
+imageInput.addEventListener("change", () => addServiceImages(imageInput.files));
+imageDropzone.addEventListener("click", event => {
+  if (event.target.closest("button")) return;
+  imageInput.click();
+});
+imageDropzone.addEventListener("dragover", event => {
+  event.preventDefault();
+  imageDropzone.classList.add("is-dragging");
+});
+imageDropzone.addEventListener("dragleave", () => imageDropzone.classList.remove("is-dragging"));
+imageDropzone.addEventListener("drop", event => {
+  event.preventDefault();
+  imageDropzone.classList.remove("is-dragging");
+  addServiceImages(event.dataTransfer.files);
+});
 
 function openServiceForm(service = null) {
   serviceForm.reset();
@@ -157,7 +294,9 @@ function openServiceForm(service = null) {
   $("#service-price").value = service?.price ?? "";
   $("#service-duration").value = service?.duration_minutes ?? "";
   $("#service-description").value = service?.description || "";
-  $("#service-image").value = service?.image_url || "";
+  existingServiceImages = Array.isArray(service?.image_urls) ? [...service.image_urls] : (service?.image_url ? [service.image_url] : []);
+  selectedServiceFiles = [];
+  renderServiceImagePreviews();
   $("#service-preparation").value = service?.preparation_instructions || "";
   $("#service-cancellation").value = service?.cancellation_policy || "";
   serviceFormFeedback.textContent = "";
@@ -214,7 +353,7 @@ async function loadServices() {
   try {
     const { data, error } = await supabase
       .from("services")
-      .select("id,name,description,image_url,price,duration_minutes,preparation_instructions,cancellation_policy,is_active,created_at")
+      .select("id,name,description,image_url,image_urls,price,duration_minutes,preparation_instructions,cancellation_policy,is_active,created_at")
       .order("name", { ascending: true });
     if (error) throw error;
     servicesList.replaceChildren();
@@ -262,28 +401,53 @@ serviceForm.addEventListener("submit", async event => {
     return;
   }
 
-  const payload = {
-    name,
-    price,
-    duration_minutes: duration,
-    description: $("#service-description").value.trim() || null,
-    image_url: $("#service-image").value.trim() || null,
-    preparation_instructions: $("#service-preparation").value.trim() || null,
-    cancellation_policy: $("#service-cancellation").value.trim() || null,
-    updated_at: new Date().toISOString()
-  };
+  if (existingServiceImages.length + selectedServiceFiles.length > MAX_SERVICE_IMAGES) {
+    serviceFormFeedback.textContent = "Cada serviço pode ter no máximo 5 fotos.";
+    return;
+  }
   saveServiceButton.disabled = true;
-  serviceFormFeedback.textContent = "Salvando serviço...";
+  serviceFormFeedback.textContent = "Salvando serviço e fotos...";
+  let uploadedUrls = [];
+  const serviceImagesBeforeSave = [...existingServiceImages];
   try {
-    const query = id
-      ? supabase.from("services").update(payload).eq("id", id)
-      : supabase.from("services").insert({ ...payload, is_active: true });
-    const { error } = await query;
+    let serviceId = id;
+    if (!serviceId) {
+      const { data, error } = await supabase.from("services")
+        .insert({
+          name, price, duration_minutes: duration,
+          description: $("#service-description").value.trim() || null,
+          image_url: null, image_urls: [],
+          preparation_instructions: $("#service-preparation").value.trim() || null,
+          cancellation_policy: $("#service-cancellation").value.trim() || null,
+          is_active: true
+        })
+        .select("id").single();
+      if (error) throw error;
+      serviceId = data.id;
+    }
+
+    uploadedUrls = await uploadServiceImages(serviceId);
+    const finalImages = [...existingServiceImages, ...uploadedUrls];
+    const payload = {
+      name, price, duration_minutes: duration,
+      description: $("#service-description").value.trim() || null,
+      image_urls: finalImages,
+      image_url: finalImages[0] || null,
+      preparation_instructions: $("#service-preparation").value.trim() || null,
+      cancellation_policy: $("#service-cancellation").value.trim() || null,
+      updated_at: new Date().toISOString()
+    };
+    const { error } = await supabase.from("services").update(payload).eq("id", serviceId);
     if (error) throw error;
+
+    const retained = new Set(finalImages);
+    const removed = (serviceImagesBeforeSave || []).filter(url => !retained.has(url));
+    await removeServiceImages(removed);
     resetServiceForm();
     dashboardFeedback.textContent = id ? "Serviço atualizado com sucesso." : "Serviço cadastrado com sucesso.";
     await Promise.all([loadServices(), loadDashboard()]);
   } catch (error) {
+    if (uploadedUrls.length) await removeServiceImages(uploadedUrls);
     console.error("Falha ao salvar serviço:", error);
     serviceFormFeedback.textContent = error.message || "Não foi possível salvar. Verifique os dados e tente novamente.";
   } finally {
