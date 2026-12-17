@@ -32,6 +32,7 @@ const imageCount = $("#service-image-count");
 const MAX_SERVICE_IMAGES = 5;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 let existingServiceImages = [];
+let originalServiceImages = [];
 let selectedServiceFiles = [];
 
 function showDashboard(user) {
@@ -154,6 +155,7 @@ function resetServiceForm() {
   serviceForm.reset();
   $("#service-id").value = "";
   existingServiceImages = [];
+  originalServiceImages = [];
   selectedServiceFiles = [];
   renderServiceImagePreviews();
   serviceFormFeedback.textContent = "";
@@ -247,20 +249,25 @@ function getStoragePath(publicUrl) {
 
 async function uploadServiceImages(serviceId) {
   const uploadedUrls = [];
-  for (const file of selectedServiceFiles) {
-    const blob = await compressServiceImage(file);
-    if (blob.size > MAX_IMAGE_BYTES) throw new Error("Uma imagem otimizada ainda ultrapassa 5 MB.");
-    const path = serviceId + "/" + crypto.randomUUID() + ".webp";
-    const { error } = await supabase.storage.from("service-images").upload(path, blob, {
-      contentType: "image/webp",
-      cacheControl: "31536000",
-      upsert: false
-    });
-    if (error) throw error;
-    const { data } = supabase.storage.from("service-images").getPublicUrl(path);
-    uploadedUrls.push(data.publicUrl);
+  try {
+    for (const file of selectedServiceFiles) {
+      const blob = await compressServiceImage(file);
+      if (blob.size > MAX_IMAGE_BYTES) throw new Error("Uma imagem otimizada ainda ultrapassa 5 MB.");
+      const path = serviceId + "/" + crypto.randomUUID() + ".webp";
+      const { error } = await supabase.storage.from("service-images").upload(path, blob, {
+        contentType: "image/webp",
+        cacheControl: "31536000",
+        upsert: false
+      });
+      if (error) throw error;
+      const { data } = supabase.storage.from("service-images").getPublicUrl(path);
+      uploadedUrls.push(data.publicUrl);
+    }
+    return uploadedUrls;
+  } catch (error) {
+    await removeServiceImages(uploadedUrls);
+    throw error;
   }
-  return uploadedUrls;
 }
 
 async function removeServiceImages(urls) {
@@ -294,7 +301,8 @@ function openServiceForm(service = null) {
   $("#service-price").value = service?.price ?? "";
   $("#service-duration").value = service?.duration_minutes ?? "";
   $("#service-description").value = service?.description || "";
-  existingServiceImages = Array.isArray(service?.image_urls) ? [...service.image_urls] : (service?.image_url ? [service.image_url] : []);
+  existingServiceImages = Array.isArray(service?.image_urls) && service.image_urls.length ? [...service.image_urls] : (service?.image_url ? [service.image_url] : []);
+  originalServiceImages = [...existingServiceImages];
   selectedServiceFiles = [];
   renderServiceImagePreviews();
   $("#service-preparation").value = service?.preparation_instructions || "";
@@ -408,7 +416,7 @@ serviceForm.addEventListener("submit", async event => {
   saveServiceButton.disabled = true;
   serviceFormFeedback.textContent = "Salvando serviço e fotos...";
   let uploadedUrls = [];
-  const serviceImagesBeforeSave = [...existingServiceImages];
+  const serviceImagesBeforeSave = [...originalServiceImages];
   try {
     let serviceId = id;
     if (!serviceId) {
