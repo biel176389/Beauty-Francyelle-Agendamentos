@@ -51,6 +51,52 @@
         <article class="stat-card"><span>Serviços ativos</span><strong id="stat-services">—</strong><small>Disponíveis para agendamento</small></article>
       </div>
 
+      <section class="dashboard-card services-card" id="services-section">
+        <div class="section-title">
+          <div><p class="eyebrow">CATÁLOGO</p><h2>Serviços do estúdio</h2></div>
+          <button id="new-service-button" class="button button-primary" type="button">+ Novo serviço</button>
+        </div>
+        <form id="service-form" class="service-form" hidden>
+          <input id="service-id" type="hidden">
+          <div class="service-form-grid">
+            <div class="field-group field-wide">
+              <label for="service-name">Nome do serviço *</label>
+              <input id="service-name" name="name" required maxlength="120" placeholder="Ex.: Design de sobrancelhas">
+            </div>
+            <div class="field-group">
+              <label for="service-price">Preço (R$) *</label>
+              <input id="service-price" name="price" type="number" min="0" step="0.01" required placeholder="0,00">
+            </div>
+            <div class="field-group">
+              <label for="service-duration">Duração (minutos) *</label>
+              <input id="service-duration" name="duration_minutes" type="number" min="1" step="1" required placeholder="30">
+            </div>
+            <div class="field-group field-wide">
+              <label for="service-description">Descrição</label>
+              <textarea id="service-description" name="description" rows="3" maxlength="1000" placeholder="Descreva o procedimento..."></textarea>
+            </div>
+            <div class="field-group field-wide">
+              <label for="service-image">Link da imagem (opcional)</label>
+              <input id="service-image" name="image_url" type="url" placeholder="https://...">
+            </div>
+            <div class="field-group field-wide">
+              <label for="service-preparation">Orientações antes do atendimento</label>
+              <textarea id="service-preparation" name="preparation_instructions" rows="2" maxlength="2000"></textarea>
+            </div>
+            <div class="field-group field-wide">
+              <label for="service-cancellation">Política de cancelamento</label>
+              <textarea id="service-cancellation" name="cancellation_policy" rows="2" maxlength="2000"></textarea>
+            </div>
+          </div>
+          <p id="service-form-feedback" class="feedback" role="status" aria-live="polite"></p>
+          <div class="form-actions">
+            <button id="save-service-button" class="button button-primary" type="submit">Salvar serviço</button>
+            <button id="cancel-service-button" class="button button-quiet" type="button">Cancelar</button>
+          </div>
+        </form>
+        <div id="services-list" class="services-list"><p class="state-message">Carregando serviços...</p></div>
+      </section>
+
       <section class="dashboard-card appointments-card">
         <div class="section-title"><div><p class="eyebrow">AGENDA</p><h2>Próximos atendimentos</h2></div><span id="agenda-period" class="muted"></span></div>
         <div id="appointments-list" class="appointments-list"><p class="state-message">Carregando agenda...</p></div>
