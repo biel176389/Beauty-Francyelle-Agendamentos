@@ -29,3 +29,5 @@
   .section-heading { align-items:start; }
   .site-footer { flex-direction:column; }
 }
+.service-gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(90px,1fr)); gap:8px; margin:14px 0; }
+.service-gallery img { display:block; width:100%; aspect-ratio:1.25; object-fit:cover; border-radius:10px; background:#171717; }
