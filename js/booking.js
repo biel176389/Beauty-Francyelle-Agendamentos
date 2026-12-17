@@ -14,6 +14,22 @@ function createServiceCard(service) {
   description.className = "service-description";
   description.textContent = service.description || "Atendimento realizado com cuidado e atenção aos detalhes.";
 
+  const photos = Array.isArray(service.image_urls) && service.image_urls.length
+    ? service.image_urls
+    : (service.image_url ? [service.image_url] : []);
+  if (photos.length) {
+    const gallery = document.createElement("div");
+    gallery.className = "service-gallery";
+    photos.slice(0, 5).forEach((url, index) => {
+      const image = document.createElement("img");
+      image.src = url;
+      image.alt = "Foto " + (index + 1) + " de " + service.name;
+      image.loading = "lazy";
+      gallery.append(image);
+    });
+    article.append(gallery);
+  }
+
   const meta = document.createElement("div");
   meta.className = "service-meta";
 
